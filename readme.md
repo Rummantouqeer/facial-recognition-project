@@ -1,4 +1,4 @@
-Facial Recognition System
+**Facial Recognition System**
 
 An end-to-end facial recognition and verification system built with PyTorch, OpenCV, FastAPI, and vanilla HTML/CSS/JavaScript. The model learns 128-dimensional L2-normalized face embeddings on the Labeled Faces in the Wild (LFW) dataset using a Siamese CNN trained with custom triplet loss and online triplet mining.
 
