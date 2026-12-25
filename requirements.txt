@@ -1,0 +1,9 @@
+torch
+numpy
+scikit-learn
+matplotlib
+pillow
+fastapi
+uvicorn
+python-multipart
+opencv-python==4.10.0.84
