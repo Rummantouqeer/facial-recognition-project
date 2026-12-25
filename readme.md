@@ -1,10 +1,10 @@
-**Facial Recognition System**
+## **Facial Recognition System**
 
 An end-to-end facial recognition and verification system built with PyTorch, OpenCV, FastAPI, and vanilla HTML/CSS/JavaScript. The model learns 128-dimensional L2-normalized face embeddings on the Labeled Faces in the Wild (LFW) dataset using a Siamese CNN trained with custom triplet loss and online triplet mining.
 
 
 
-Setup & Installation
+## Setup & Installation
 
 1. Clone the repository:bash
 git clone https://github.com/Rummantouqeer/facial-recognition-project.git
@@ -15,7 +15,7 @@ pip install -r requirements.txt
 Use code with caution.
 
 
-How to Run
+## How to Run
 
 
 1. Training & Experiments (Google Colab / Jupyter)
