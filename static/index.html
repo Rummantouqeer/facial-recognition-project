@@ -1,0 +1,281 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>VeriFace Studio</title>
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#f0f9f7;--ink:#16302d;--muted:#4d6661;--line:#cfe5e0;--blue:#0f766e;--green:#198754;--amber:#b45309}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Nunito,"Segoe UI",sans-serif;background:var(--bg);color:var(--ink);padding:20px 16px}
+.wrap{max-width:900px;margin:auto}
+h1{font-size:22px}h2{font-size:17px;margin-bottom:4px}
+.muted{color:var(--muted);font-size:14px}
+.tabs{display:flex;gap:4px;margin-top:14px;border-bottom:1px solid var(--line);overflow-x:auto}
+.tabs button{border:0;border-bottom:3px solid transparent;background:none;padding:10px 16px;font:600 14px inherit;font-family:inherit;color:var(--muted);cursor:pointer;white-space:nowrap}
+.tabs button.active{color:var(--blue);border-color:var(--blue)}
+.card{background:#fff;border:1px solid var(--line);border-radius:14px;padding:20px;margin-top:16px}
+.pane{display:none}.pane.active{display:block}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin:14px 0}
+input,.btn{font:14px inherit;font-family:inherit;padding:9px 12px;border-radius:8px;border:1px solid var(--line)}
+.btn{background:#fff;font-weight:600;cursor:pointer}
+.btn.primary{background:var(--blue);border-color:var(--blue);color:#fff}
+:focus-visible{outline:3px solid #5eead4;outline-offset:2px}
+.drop{display:block;border:2px dashed var(--line);border-radius:12px;padding:22px;text-align:center;cursor:pointer;margin:14px 0}
+.drop.over,.drop:hover{border-color:var(--blue);background:#f0f9f7}
+.drop input{display:block;margin:10px auto 0;max-width:100%}
+.stage{position:relative;display:inline-block;max-width:100%}
+.stage canvas{position:absolute;inset:0;pointer-events:none}
+img,video{display:block;max-width:100%;max-height:420px;border-radius:8px}
+img:not([src]),video:not([src]):not(.cam){display:none}
+.split{display:flex;gap:20px;flex-wrap:wrap;align-items:flex-start}
+ul{list-style:none;min-width:220px;flex:1}
+li{display:flex;justify-content:space-between;gap:12px;padding:10px 0;border-bottom:1px solid var(--line);font-weight:600}
+.ok{color:var(--green)}.unknown{color:var(--amber)}
+.note{padding:10px 14px;border-radius:8px;margin-top:12px;font-size:14px;background:#fef3c7;color:#92400e}
+.d-none{display:none!important}
+.tabs{border:0;background:#dcf1ed;padding:5px;border-radius:12px}
+.tabs button{flex:1;border:0;border-radius:8px}
+.tabs button:hover{background:#fff}
+.tabs button.active{background:var(--blue);color:#fff}
+.btn,input::file-selector-button{min-height:42px;padding:10px 20px;border-radius:10px;border:1.5px solid var(--blue);background:#fff;color:var(--blue);font:600 14px Nunito,"Segoe UI",sans-serif;cursor:pointer;transition:background .15s}
+input::file-selector-button{min-height:34px;padding:6px 14px;margin-right:10px}
+.btn:hover,input::file-selector-button:hover{background:#dcf1ed}
+.btn.primary{background:var(--blue);color:#fff}
+.btn.primary:hover{background:#115e59}
+.btn:active{transform:translateY(1px)}
+.btn:disabled{opacity:.5;cursor:wait}
+#camStop{border-color:#b91c1c;color:#b91c1c}
+#camStop:hover{background:#fee2e2}
+h1{font-size:28px;font-weight:800;color:var(--blue)}h2{font-size:20px}
+body{font-size:15px;line-height:1.5}
+.steps{display:flex;gap:12px;flex-wrap:wrap;margin-top:14px}
+.steps div{flex:1;min-width:200px;background:#fff;border:1px solid var(--line);border-radius:12px;padding:12px 14px}
+.steps b{display:block;color:var(--blue)}
+#galList li{align-items:center}
+#galList li span:first-child{flex:1}
+.btn.del{min-height:34px;padding:5px 14px;border-color:#b91c1c;color:#b91c1c}
+.btn.del:hover{background:#fee2e2}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>VeriFace Studio</h1>
+  <p class="muted">Welcome! Teach VeriFace who people are, then find them in photos, videos or on your webcam.</p>
+  <div class="steps">
+    <div><b>Step 1: Add a person</b>Enter a name and a clear photo of their face.</div>
+    <div><b>Step 2: Pick a source</b>Choose a photo, a video or your webcam.</div>
+    <div><b>Step 3: See who it is</b>Green boxes are known people. Orange boxes are unknown.</div>
+  </div>
+  <nav class="tabs">
+    <button data-tab="tEnr">Add people</button>
+    <button data-tab="tImg" class="active">Photo</button>
+    <button data-tab="tVid">Video</button>
+    <button data-tab="tCam">Webcam</button>
+  </nav>
+  <div id="alertBox" class="note d-none" role="alert"></div>
+  <div id="emptyBox" class="note d-none">Nobody is saved yet, so faces will show as unknown. <button class="btn" id="goEnrol">Add a person</button></div>
+
+  <main class="card">
+    <section class="pane" id="tEnr">
+      <h2>Add a person</h2>
+      <p class="muted">You can select several photos of one person (hold Ctrl). To add more later, type the same name again.</p>
+      <div class="row"><input type="text" id="pName" placeholder="Person’s name"><input type="file" id="pFile" accept="image/*" multiple></div>
+      <label class="muted"><input type="checkbox" id="consent"> This person agreed to have their face saved</label>
+      <div class="row"><button class="btn primary" id="enrBtn">Save person</button></div>
+      <h2>Saved people</h2>
+      <ul id="galList"></ul>
+    </section>
+
+    <section class="pane active" id="tImg">
+      <h2>Check a photo</h2>
+      <label class="drop" id="drop">Drop a photo here or choose one<input type="file" id="imgInput" accept="image/*"></label>
+      <p id="imgStat" class="muted"></p>
+      <div class="split">
+        <div class="stage"><img id="imgView" alt="Uploaded photo"><canvas id="imgCvs"></canvas></div>
+        <ul id="results"></ul>
+      </div>
+    </section>
+
+    <section class="pane" id="tVid">
+      <h2>Analyze a video</h2>
+      <p class="muted">Frame skip sets how often a frame is checked. A higher number is faster but less detailed.</p>
+      <div class="row">
+        <input type="file" id="vidInput" accept="video/*">
+        <label class="muted">Frame skip <input type="number" id="vidSkip" value="3" min="1" max="10"></label>
+        <button class="btn primary" id="vidBtn">Analyze video</button>
+      </div>
+      <p id="vidStat" class="muted"></p>
+      <div class="stage"><video id="vidView" controls></video><canvas id="vidCvs"></canvas></div>
+    </section>
+
+    <section class="pane" id="tCam">
+      <h2>Live webcam</h2>
+      <div class="row">
+        <button class="btn primary" id="camStart">Start camera</button>
+        <button class="btn" id="camStop">Stop camera</button>
+        <label class="muted">Frame skip <input type="number" id="camSkip" value="3" min="1" max="10"></label>
+      </div>
+      <p id="camStat" class="muted"></p>
+      <div class="stage"><video id="camView" class="cam" autoplay muted playsinline></video><canvas id="camCvs"></canvas></div>
+    </section>
+  </main>
+</div>
+
+<script>
+const $ = id => document.getElementById(id);
+const err = msg => { $("alertBox").textContent = msg; $("alertBox").classList.toggle("d-none", !msg); };
+const stat = (id, txt) => { $(id).textContent = txt; };
+const post = async (url, fd) => (await fetch(url, { method: "POST", body: fd })).json();
+let enrolled = 0;
+
+function openTab(id) {
+  document.querySelectorAll(".pane").forEach(p => p.classList.toggle("active", p.id === id));
+  document.querySelectorAll(".tabs button").forEach(b => b.classList.toggle("active", b.dataset.tab === id));
+  $("emptyBox").classList.toggle("d-none", enrolled > 0 || id === "tEnr");
+  err("");
+}
+document.querySelectorAll(".tabs button").forEach(b => b.onclick = () => openTab(b.dataset.tab));
+$("goEnrol").onclick = () => openTab("tEnr");
+
+const row = (left, right, cls) => {
+  const li = document.createElement("li"), a = document.createElement("span"), b = document.createElement("span");
+  a.textContent = left; b.textContent = right; li.className = cls || ""; li.append(a, b); return li;
+};
+
+function draw(cvs, el, faces) {
+  cvs.width = el.clientWidth; cvs.height = el.clientHeight;
+  const ctx = cvs.getContext("2d"), sx = cvs.width / (el.naturalWidth || el.videoWidth), sy = cvs.height / (el.naturalHeight || el.videoHeight);
+  faces.forEach(f => {
+    const [x, y, w, h] = f.box;
+    ctx.strokeStyle = f.name !== "Unknown" ? "#198754" : "#b45309"; ctx.lineWidth = 2.5;
+    ctx.strokeRect(x * sx, y * sy, w * sx, h * sy);
+    ctx.font = "13px sans-serif";
+    ctx.fillStyle = ctx.strokeStyle; ctx.fillRect(x * sx, y * sy - 22, ctx.measureText(f.name).width + 12, 22);
+    ctx.fillStyle = "#fff"; ctx.fillText(f.name, x * sx + 6, y * sy - 6);
+  });
+}
+
+// Photo
+async function checkPhoto(f) {
+  if (!f) return;
+  err(""); $("results").replaceChildren(); $("imgCvs").width = 0; stat("imgStat", "Checking photo…");
+  const img = $("imgView"), loaded = new Promise(r => img.onload = r);
+  img.src = URL.createObjectURL(f);
+  const fd = new FormData(); fd.append("file", f);
+  try {
+    const d = await post("/predict-image", fd);
+    if (d.error) { stat("imgStat", ""); return err(d.error); }
+    await loaded;
+    draw($("imgCvs"), img, d.faces);
+    stat("imgStat", d.faces.length ? `${d.faces.length} face(s), ${d.latency_ms} ms` : "No face found. Try a brighter, front-facing photo.");
+    $("results").append(...d.faces.map(x => row(x.name, x.distance !== null ? `distance ${x.distance} (lower is closer)` : "", x.name !== "Unknown" ? "ok" : "unknown")));
+  } catch { stat("imgStat", ""); err("Could not check the photo. Make sure the server is running."); }
+}
+$("imgInput").onchange = e => checkPhoto(e.target.files[0]);
+const drop = $("drop");
+drop.ondragover = e => { e.preventDefault(); drop.classList.add("over"); };
+drop.ondragleave = () => drop.classList.remove("over");
+drop.ondrop = e => { e.preventDefault(); drop.classList.remove("over"); checkPhoto(e.dataTransfer.files[0]); };
+
+// Video
+let timeline = [];
+$("vidBtn").onclick = async () => {
+  err(""); const f = $("vidInput").files[0]; if (!f) return err("Choose a video first.");
+  timeline = []; $("vidCvs").width = 0;
+  $("vidView").src = URL.createObjectURL(f); stat("vidStat", "Processing…"); $("vidBtn").disabled = true;
+  const fd = new FormData(); fd.append("file", f); fd.append("skip", $("vidSkip").value);
+  try {
+    const d = await post("/predict-video", fd);
+    if (d.error) throw new Error(d.error);
+    timeline = d.timeline; stat("vidStat", `${d.total_frames} frames, ${d.fps} FPS`);
+    $("vidView").play();
+  } catch (e) { stat("vidStat", ""); err(e.message || "Video failed."); }
+  $("vidBtn").disabled = false;
+};
+$("vidView").ontimeupdate = () => {
+  const v = $("vidView"); if (!timeline.length || !v.duration) return;
+  draw($("vidCvs"), v, timeline[Math.min(timeline.length - 1, Math.floor(v.currentTime / v.duration * timeline.length))].faces);
+};
+
+// Webcam
+let camOn = false, stream = null, n = 0, last = [], busy = false, frame = 0;
+$("camStart").onclick = async () => {
+  err(""); if (camOn) return;
+  camOn = true;
+  try {
+    stream = await navigator.mediaDevices.getUserMedia({ video: true });
+    const v = $("camView"), off = document.createElement("canvas"); v.srcObject = stream;
+    const loop = () => {
+      if (!camOn) return;
+      if (v.videoWidth) {
+        draw($("camCvs"), v, last);
+        if (!busy && ++n % Math.max(1, +$("camSkip").value) === 0) {
+          busy = true; off.width = v.videoWidth; off.height = v.videoHeight; off.getContext("2d").drawImage(v, 0, 0);
+          off.toBlob(async b => {
+            const fd = new FormData(); fd.append("file", b, "f.jpg");
+            try {
+              const d = await post("/predict-frame", fd);
+              if (camOn) { last = d.faces || []; stat("camStat", `${d.latency_ms} ms, ${d.fps} FPS`); }
+            } catch { err("Lost connection to the server."); }
+            busy = false;
+          }, "image/jpeg", 0.8);
+        }
+      }
+      frame = requestAnimationFrame(loop);
+    };
+    frame = requestAnimationFrame(loop);
+  } catch { camOn = false; err("Camera is blocked or missing. Allow camera access and try again."); }
+};
+$("camStop").onclick = () => {
+  camOn = false; cancelAnimationFrame(frame); stream?.getTracks().forEach(t => t.stop());
+  $("camView").srcObject = null; $("camCvs").width = 0; last = []; stat("camStat", "");
+};
+
+// Enrol and gallery
+async function loadGal() {
+  try {
+    const people = Object.entries((await (await fetch("/gallery")).json()).gallery);
+    enrolled = people.length;
+    $("galList").replaceChildren(...people.map(([k, v]) => {
+      const li = row(k, `${v} photo(s)`), del = document.createElement("button");
+      del.className = "btn del"; del.textContent = "Delete"; del.onclick = () => removePerson(k);
+      li.append(del); return li;
+    }));
+    $("emptyBox").classList.toggle("d-none", enrolled > 0 || $("tEnr").classList.contains("active"));
+  } catch { err("Could not load the gallery. Make sure the server is running."); }
+}
+async function removePerson(name) {
+  if (!confirm(`Delete ${name} and all their saved photos?`)) return;
+  err("");
+  try {
+    const res = await fetch(`/gallery?name=${encodeURIComponent(name)}`, { method: "DELETE" });
+    const d = await res.json();
+    if (!res.ok || d.error) return err(d.error || "Delete failed. Add the delete route to app.py and restart the server.");
+    last = []; loadGal();
+  } catch { err("Could not delete. Make sure the server is running."); }
+}
+$("enrBtn").onclick = async () => {
+  err(""); const name = $("pName").value.trim(), files = [...$("pFile").files], btn = $("enrBtn");
+  if (!name || !files.length) return err("Enter a name and choose at least one photo.");
+  if (!$("consent").checked) return err("Confirm that this person agreed.");
+  btn.disabled = true;
+  const failed = [];
+  for (const [i, f] of files.entries()) {
+    btn.textContent = `Saving ${i + 1} of ${files.length}…`;
+    const fd = new FormData(); fd.append("name", name); fd.append("file", f);
+    try {
+      const d = await post("/enroll", fd);
+      if (d.error) failed.push(`${f.name}: ${d.error}`);
+    } catch { failed.push(`${f.name}: could not reach the server`); }
+  }
+  btn.disabled = false; btn.textContent = "Save person";
+  if (failed.length) err("Not saved: " + failed.join("; "));
+  else { $("pName").value = ""; $("pFile").value = ""; $("consent").checked = false; }
+  loadGal();
+};
+loadGal();
+</script>
+</body>
+</html>
