@@ -54,7 +54,9 @@ Experimental Results & Justifications
 2. Triplet Mining Comparison (loss_comparison.png & auc_comparison.png)
 
 • Easy Mining (0.8050 AUC): Selects negatives already beyond the margin (d_an >= d_ap + 0.2), resulting in near zero training loss (0.0619 → 0.0114) and slow validation improvement.
+
 • Semi-Hard Mining (0.8575 AUC): Selects negatives inside the margin zone (d_ap < d_an < d_ap + 0.2), producing steady loss convergence (0.0985 → 0.0498) and the highest validation AUC.
+
 • Hard Mining (0.8178 AUC): Selects the closest lookalike (argmin), keeping training loss near the margin (~0.2000) and causing a temporary validation AUC drop at Epoch 7 (0.7188) before recovering.
 
 3. Hyperparameter Justification (Compared at Epoch 5)
@@ -63,12 +65,16 @@ Experimental Results & Justifications
 Experiment	Margin	Embedding Size	Epoch 5 Val AUC	Epoch 10 Val AUC
 Easy Mining
 	0.2	128	0.7850	0.8050
+	
 Semi-Hard Mining (Selected)
 	0.2	128	0.8130	0.8575
+	
 Hard Mining
 	0.2	128	0.7712	0.8178
+	
 Semi-Hard (Larger Margin)
 	0.5	128	0.8021	—
+	
 Semi-Hard (Smaller Embedding)
 	0.2	64	0.7932	—
 
@@ -79,4 +85,5 @@ Semi-Hard (Smaller Embedding)
 4. Unseen Test Set Evaluation (roc_and_hist.png, pca_embeddings.png, examples.png)
 
 • Verification (2,000 test pairs): ROC-AUC = 0.8423, Best Squared-Distance Threshold = 0.5664, Accuracy = 77.55%.
-• Identification (20 known test people + 10 "Unknown" strangers): Both Nearest Neighbor and Class Centroids achieved 11/30 accuracy. Class Centroids was selected for deployment because storing one mean embedding per enrolled identity reduces memory usage and speeds up real-time inference.
+
+• Identification (20 known test people + 10 "Unknown" strangers): Both Nearest Neighbor and Class Centroids achieved 11/30 accuracy. Class Centroids was selected for deployment because storing one mean embedding per enrolled identity reduces memory usage and speeds up real time inference.
